@@ -1,371 +1,247 @@
 # Retail Sales & Customer Analytics
 
-An end-to-end data analytics project for a multi-region retail company —
-from raw transaction data to **actionable, evidence-backed business
-recommendations**. Built with **Python, SQL, Statistics and Power BI**.
+An end-to-end Data Analytics project that transforms raw retail transaction data into actionable business insights using **Python, SQL, Statistics, and Power BI**.
 
-> Every number quoted below is **computed from the dataset** in this
-> repository. Nothing is invented.
+## 1. Project Overview
 
----
+This project analyzes retail sales data to understand business performance, customer purchasing behavior, product profitability, regional performance, and discount effectiveness.
 
-## Project Overview
+The objective is to identify meaningful business patterns and provide data-driven recommendations.
 
-A retail company wanted to know *which products, customers, discounts and
-regions to invest in* — and which to stop funding. This project answers that
-by applying the full data-analyst workflow:
+### Project Highlights
 
-```
-Raw CSV ─► Python cleaning ─► EDA & Statistics ─► RFM segmentation
-                 │                    │
-                 └──► SQLite database ─┘──► Power BI dashboard
-                                │
-                      Management report + recommendations
-```
+- Analyzed 117,049 raw transaction records.
+- Cleaned and validated the data to obtain 108,045 records.
+- Performed Exploratory Data Analysis (EDA) using Python.
+- Conducted statistical analysis and hypothesis testing.
+- Implemented RFM customer segmentation.
+- Created a SQLite database with 5 relational tables.
+- Wrote 21 SQL queries, including advanced queries.
+- Developed a one-page interactive Power BI Executive Overview dashboard.
 
-**Dataset:** 4 years (2021–2024), **117,049 raw records** cleaned to
-**108,045 validated order lines**, **33,209 orders**, **1,648 customers**,
-**101 products**, across 4 regions, 25 cities, 5 payment methods.
+## 2. Business Problem
 
-**Headline KPIs:** Revenue **$68.9M** | Profit **$16.4M** | Margin **23.8%** |
-AOV **$2,074.90** | CAGR **6.9%**.
+The analysis focuses on answering these business questions:
 
----
+1. How are revenue and profit performing over time?
+2. Which product categories generate the most revenue?
+3. Which categories have the highest profit margins?
+4. Who are the most valuable customers?
+5. Which customer segments contribute the most revenue?
+6. Which regions perform best?
+7. How does customer purchasing behavior change?
+8. Do discounts improve sales and profitability?
+9. Which products generate high sales but low profit?
+10. What actions can management take to improve performance?
 
-## Business Problem
+## 3. Dataset
 
-1. How are sales performing over time?
-2. Which products/categories generate the most revenue — and profit?
-3. Which customers are most valuable?
-4. Which customer segments are most profitable?
-5. What actually influences sales?
-6. Which locations perform best?
-7. How does buying behaviour change over time?
-8. Which products need more attention?
-9. **Do discounts actually help?**
-10. What should management do next?
+The project uses a synthetic retail transaction dataset designed to represent realistic business scenarios.
 
-## Objectives
+| Metric | Value |
+|---|---:|
+| Raw records | 117,049 |
+| Cleaned records | 108,045 |
+| Orders | 33,209 |
+| Customers | 1,648 |
+| Products | 101 |
+| Regions | 4 |
+| Cities | 25 |
 
-- Clean and validate messy transaction data.
-- Build a normalised SQL database and answer 12 business questions.
-- Prove the discount question with hypothesis testing, not opinion.
-- Segment customers with RFM into actionable groups.
-- Deliver a 4-page Power BI dashboard for management.
-- Write a report where every recommendation cites evidence.
+The dataset contains order details, customer information, product categories, quantities, prices, discounts, sales, costs, profits, locations, and payment methods.
 
----
+## 4. Technology Stack
 
-## Technology Stack
-
-| Tool | Use |
-|------|-----|
-| **Python** (Pandas, NumPy) | Cleaning, EDA, feature engineering |
-| **SciPy / StatsModels** | Welch t-tests, one-way ANOVA, Pearson correlations |
-| **Matplotlib / Seaborn** | Charts in `visuals/` |
-| **SQL (SQLite)** | Normalised schema + 21 business/advanced queries |
-| **Power BI** | 1-page interactive Executive Overview dashboard (DAX, slicers, drill-down) |
-| **Jupyter** | 4 documented notebooks |
-| **Excel** | (optional) raw-data spot check |
-
-`requirements.txt` pins everything; the data generator uses a fixed seed so the
-whole pipeline is reproducible.
-
----
-
-## Dataset
-
-Synthetic but **realistic** retail data, generated with seeded randomness
-(`python/generate_data.py`). It contains the intentional messiness of real
-data so the cleaning phase is meaningful:
-
-- Missing Age (1.6%), City (0.9%) and Discount (1.2%)
-- Exact duplicates (0.3%)
-- Impossible dates (0.2%) and price typos (10×, negatives)
-- Inconsistent category casing
-- Cancelled / Returned / Pending orders
-
-**Fields:** Order_ID, Order_Date, Customer_ID, Product_ID, Product_Name,
-Category, Sub_Category, Quantity, Unit_Price, Discount, Sales, Cost, Profit,
-Profit_Margin, Customer_Name, Customer_Segment, Age, Gender, City, State,
-Region, Payment_Method, Order_Status.
-
----
-
-## Data Cleaning Process (Phase 1–2)
-
-| Issue | Action |
+| Technology | Purpose |
 |---|---|
-| Invalid dates | Parsed with `errors='coerce'`, impossible rows dropped |
-| Negative quantity | Dropped (invalid lines) |
-| Price typos | Recalculated via `Sales = Qty × Price × (1 − Discount)` |
-| Missing discount | Derived from the same identity, clamped [0, 0.9] |
-| Duplicates | Removed |
-| Category casing | Standardised to Title Case |
-| Missing Age / City | Imputed with segment median / state mode |
-| Non-Completed orders | Excluded from revenue analytics (business rule) |
-| Unreconcilable lines | Dropped after a final QA reconciliation check |
+| Python | Data cleaning and analysis |
+| Pandas & NumPy | Data manipulation |
+| Matplotlib & Seaborn | Data visualization |
+| SciPy & StatsModels | Statistical analysis |
+| SQL | Business analysis |
+| SQLite | Relational database |
+| Power BI | Interactive dashboard |
+| DAX | Dashboard calculations |
+| Google Colab | Python development environment |
 
-**Feature engineering:** Order_Year, Order_Month, Order_Day, Day_Of_Week,
-Age_Group, Discount_Band, Revenue.
+## 5. Data Cleaning and Preprocessing
 
-Detailed steps and rationale: `notebooks/01_data_cleaning.ipynb`,
-`reports/data_cleaning_report.md`.
+The raw dataset contained missing values, duplicate records, invalid dates, inconsistent categories, and incorrect prices.
 
----
+The following operations were performed:
 
-## Exploratory Data Analysis (Phase 3)
+- Identified and handled missing values.
+- Removed duplicate records.
+- Detected and handled invalid dates.
+- Removed records with negative quantities.
+- Corrected inconsistent category names.
+- Recalculated incorrect price values.
+- Handled missing Age and City values.
+- Excluded non-completed orders from revenue analysis.
+- Created additional analytical features.
 
-`notebooks/02_eda.ipynb` covers sales, products, customers, geography and
-discounts.
+### Feature Engineering
 
-![Monthly revenue trend](visuals/monthly_revenue_trend.png)
-![Seasonality](visuals/seasonality.png)
-![Revenue by category](visuals/revenue_by_category.png)
-![Revenue by region](visuals/revenue_by_region.png)
-![Top 10 products](visuals/top10_products.png)
+Created features including:
 
-**Key EDA findings**
+- Order Year
+- Order Month
+- Order Day
+- Day of Week
+- Age Group
+- Discount Band
+- Revenue
 
-- Revenue grew **+22.1%** (2021→2024) but growth is slowing (YoY 5.1% → 9.1% → 6.5%).
-- **December is the peak month — 2.4× July.** Aug–Sep is a secondary peak.
-- **Technology = 38% of revenue but only 12.4% margin**; Home & Lifestyle is the
-  most profitable category (35.5%).
-- **Top 25% of customers = 74% of revenue.**
-- New-customer acquisition collapsed: **1,312 (2021) → 66 (2024).**
-- Margin by discount band: no discount **32.1%** → 30%+ discount **−8.2%**.
+## 6. Exploratory Data Analysis (EDA)
 
----
+Performed exploratory analysis to understand:
 
-## Statistical Analysis (Phase 4)
+- Monthly and yearly sales trends.
+- Revenue and profit by category.
+- Regional sales performance.
+- Customer purchasing behavior.
+- Top-performing products.
+- Discount and profitability relationships.
+- Seasonal purchasing patterns.
 
-`notebooks/03_statistical_analysis.ipynb` — every test states H0, H1, the
-statistic, p-value, decision and business meaning.
+Created 16 visualizations to identify trends and patterns in the dataset.
 
-| Test | Result | Decision |
+### Key EDA Findings
+
+- Revenue increased by 22.1% between 2021 and 2024.
+- December was the peak sales month, generating approximately 2.4 times July revenue.
+- Technology contributed 38% of revenue but had a 12.4% profit margin.
+- Home & Lifestyle had the highest category profit margin at 35.5%.
+- The top 25% of customers contributed approximately 74% of revenue.
+- New customer acquisition declined from 1,312 in 2021 to 66 in 2024.
+
+## 7. Statistical Analysis
+
+Statistical methods were applied to validate business observations.
+
+### Techniques Used
+
+- Welch's t-test
+- One-way ANOVA
+- Pearson correlation
+
+### Key Results
+
+| Analysis | Result | Interpretation |
 |---|---|---|
-| Discounted vs non-discounted margin (Welch t-test) | t = −186.2, p < 0.001 (38.4% → 25.3%) | **Reject H0** — discounts erode margin |
-| High- vs low-value customer AOV (Welch t-test) | t = 24.6, p < 0.001 ($2,352 vs $1,087) | **Reject H0** — tiers are structurally different |
-| Margin by category (one-way ANOVA) | F = 9,119, p < 0.001 | **Reject H0** — category mix matters |
-| Spend by segment (one-way ANOVA) | F = 137.4, p < 0.001 | **Reject H0** — segment drives value |
-| Discount vs quantity (Pearson) | r = 0.004, p = 0.19 | **Not significant** — discounts don't lift volume |
-| Discount vs profit (Pearson) | r = −0.324, p < 0.001 | Significant negative relationship |
-| Age vs spend (Pearson) | r = 0.001, p = 0.95 | Not significant — age isn't a value driver |
+| Discounted vs non-discounted margin | 38.4% vs 25.3% | Discounted orders had lower margins |
+| Discount vs quantity | r = 0.004, p = 0.19 | No significant relationship |
+| Discount vs profit | r = -0.324, p < 0.001 | Negative relationship |
+| Margin by category | p < 0.001 | Significant category differences |
+| Spend by customer segment | p < 0.001 | Significant segment differences |
 
-![Correlation matrix](visuals/correlation_heatmap.png)
-![Discount effect](visuals/discount_band_analysis.png)
+The analysis indicates that excessive discounts can reduce profitability without necessarily increasing sales volume.
 
----
+## 8. RFM Customer Segmentation
 
-## RFM Customer Segmentation (Phase 5)
+RFM analysis was implemented using three metrics:
 
-`notebooks/04_rfm_analysis.ipynb`, `python/rfm_analysis.py`.
+- **Recency:** How recently a customer purchased.
+- **Frequency:** How often a customer purchased.
+- **Monetary:** How much a customer spent.
 
-Recency / Frequency / Monetary scored 1–5 by quintile (recency inverted) →
-business segments.
+Customers were scored using quintiles and grouped into business segments.
 
-| Segment | Customers | Revenue | Share | Avg recency |
-|---|---|---|---|---|
-| Champions | 424 | $47.1M | 68.4% | ~1 week |
-| Loyal Customers | 118 | $8.0M | 11.6% | ~6 weeks |
-| Potential Loyalists | 166 | $3.3M | 4.8% | ~2 weeks |
-| Promising | 180 | $3.0M | 4.3% | ~5 weeks |
-| At Risk | 80 | $1.8M | 2.7% | ~26 weeks |
-| Can't Lose | 43 | $2.2M | 3.3% | ~18 weeks |
-| Lost | 536 | $3.0M | 4.3% | ~64 weeks |
-| Other | 203 | $0.9M | 1.4% | — |
+### Customer Segments
 
-![RFM segments](visuals/rfm_segments.png)
+- Champions
+- Loyal Customers
+- Potential Loyalists
+- Promising
+- At Risk
+- Can't Lose
+- Lost
+- Other
 
-**Insight:** Champions + Loyal = **33% of customers = 80% of revenue**;
-123 at-risk/Can't-Lose customers represent **$4.0M** of recoverable revenue.
+### Key Findings
 
----
+- Champions contributed approximately $47.1M in revenue.
+- Loyal Customers contributed approximately $8.0M.
+- Champions and Loyal Customers together contributed approximately 80% of revenue.
+- 123 At Risk and Can't Lose customers represented approximately $4.0M in revenue.
 
-## SQL Analysis (Phase 6)
+## 9. SQL Analysis
 
-Normalised schema (`sql/schema.sql`): `customers`, `products`, `locations`,
-`orders`, `order_items`, `payments` — populated into `data/retail.db`.
+A SQLite relational database was created with five tables:
 
-- `sql/analysis_queries.sql` — the 12 business questions (total revenue, top-10
-  products, category profit, top customers, monthly revenue, MoM growth,
-  >5 purchases, AOV, regional margin, high-sales/low-profit products,
-  inactive customers, top-10-customer revenue share).
-- `sql/advanced_queries.sql` — window functions: category product rankings,
-  running revenue totals, top-2 customers per region, purchase-gap analysis
-  (`LAG`), RFM-in-SQL, discount-band margins, weekday patterns, Pareto check.
+1. Customers
+2. Products
+3. Locations
+4. Orders
+5. Order Items
 
-**Sample answers**
+### SQL Queries
 
-- Total revenue **$68,905,247**, profit **$16,396,834**, margin **23.8%**.
-- Top 10 customers = **7.55%** of revenue.
-- Top 20% of products = **54.6%** of revenue (Pareto).
-- 30%+ discount band = **−8.2% margin** (net loss **$304,653**).
+A total of 21 SQL queries were implemented:
 
-Full results: `reports/sql_analysis_results.md`, `reports/sql_results/`.
+- 13 basic business analysis queries.
+- 8 advanced SQL queries.
 
----
+### SQL Concepts Used
 
-## Power BI Dashboard (Phase 7)
+- SELECT, WHERE, ORDER BY
+- GROUP BY and HAVING
+- INNER JOIN and LEFT JOIN
+- Aggregate functions
+- Subqueries
+- Common Table Expressions (CTEs)
+- Window functions
+- Ranking functions
+- Running totals
+- LAG functions
+- Pareto analysis
+
+### Sample SQL Findings
+
+- Total Revenue: $68,905,247
+- Total Profit: $16,396,834
+- Overall Profit Margin: 23.8%
+- Top 10 customers contributed 7.55% of revenue.
+- Top 20% of products contributed 54.6% of revenue.
+
+## 10. Power BI Dashboard
+
+Developed a one-page interactive **Executive Overview Dashboard** using Power BI.
+
 ![Power BI Executive Overview Dashboard](powerbi_dashboard.png)
 
-The Power BI dashboard currently includes one interactive Executive Overview page.
+### Dashboard Components
 
-A step-by-step guide with DAX measures is available in
-`reports/powerbi_build_guide.md` and `powerbi/dax_measures.md`.
-
-### Dashboard Contents
-
-| Visual | Description |
+| Component | Description |
 |---|---|
-| KPI Cards | Revenue, Profit, Orders, Customers, AOV and Profit Margin |
-| Monthly Trends | Monthly Revenue and Profit |
-| Category Analysis | Revenue, Profit and Profit Margin by Category |
-| Regional Analysis | Revenue by Region |
-| Customer Analysis | Revenue and Distribution by Customer Segment |
-| Product Analysis | Top 10 Products by Revenue |
-| Payment Analysis | Revenue by Payment Method |
-| Interactive Filter | Year slicer |
+| Revenue KPI | Total revenue |
+| Profit KPI | Total profit |
+| Orders KPI | Total orders |
+| Customers KPI | Total customers |
+| AOV KPI | Average Order Value |
+| Profit Margin KPI | Overall profit margin |
+| Monthly Trends | Monthly revenue and profit |
+| Category Analysis | Revenue and profit by category |
+| Regional Analysis | Revenue by region |
+| Customer Analysis | Customer segment performance |
+| Product Analysis | Top 10 products by revenue |
+| Payment Analysis | Revenue by payment method |
+| Year Slicer | Interactive year filtering |
 
-Input data is available in `data/cleaned/`.
+## 11. Key Business Insights
 
-## Key Findings
+1. Revenue increased over the analyzed period, but customer acquisition declined.
+2. A relatively small group of customers contributed a large share of total revenue.
+3. Higher discounts were associated with lower profit margins.
+4. Technology generated a high share of revenue but had a comparatively low margin.
+5. December showed strong seasonal demand.
+6. Customer retention is an important business priority.
 
-1. Revenue grew **+22.1%** (CAGR 6.9%) but **new customers fell from 1,312 to 66** — growth now depends on retention.
-2. Revenue is **concentrated**: top 25% of customers = 74%; Champions + Loyal = 80%.
-3. **Deep discounts destroy profit without lifting volume** (30%+ band = −8.2% margin, −$305K; r(discount, quantity) = 0.004).
-4. **Technology drives revenue at 12.4% margin** — 5 of the top-10 products sit below 9%.
-5. **December = 2.4× July** — peak-season planning is essential.
-6. **Central region** is under-penetrated (17% of revenue) yet highest-margin (24.0%).
+## 12. Business Recommendations
 
-## Business Recommendations
+Based on the analysis, the following recommendations were identified:
 
-| # | Action | Target |
-|---|---|---|
-| 1 | Cap discounts at 15%; ban blanket 30%+ offers | Protect margin |
-| 2 | Champion retention programme | Champions + Loyal (542 customers) |
-| 3 | Win-back campaign | At-Risk + Can't-Lose (123 customers, $4.0M) |
-| 4 | B2B volume programme | Corporate & Small Business (highest AOV) |
-| 5 | Cross-sell Home & Lifestyle with Technology | Improve margin mix |
-| 6 | Expand Central region | IL, OH, MI, TX |
-| 7 | Seasonal campaign calendar | Nov–Dec & Aug–Sep peaks |
-| 8 | Activate one-time buyers (9%) and Lost (536) | Convert to loyalty |
-
----
-
-## Project Structure
-
-```
-retail-sales-customer-analytics/
-├── data/
-│   ├── raw/                  # raw_retail_sales.csv (117K rows, realistic issues)
-│   ├── cleaned/              # retail_sales_clean.csv, customer_rfm.csv
-│   └── retail.db             # SQLite database (built by build_database.py)
-├── notebooks/
-│   ├── 01_data_cleaning.ipynb
-│   ├── 02_eda.ipynb
-│   ├── 03_statistical_analysis.ipynb
-│   └── 04_rfm_analysis.ipynb
-├── python/
-│   ├── generate_data.py      # reproducible realistic data generator
-│   ├── data_cleaning.py      # Phase 1-2 pipeline + cleaning report
-│   ├── analysis.py           # Phase 3-4 EDA + statistics -> results JSON
-│   ├── rfm_analysis.py       # Phase 5 RFM -> segments + export
-│   ├── build_database.py     # Phase 6 -> SQLite from cleaned data
-│   ├── run_sql_queries.py    # executes queries -> reports/sql_results
-│   ├── build_notebooks.py    # regenerates the 4 notebooks
-│   └── build_website.py      # generates the Vercel index.html dashboard
-├── sql/
-│   ├── schema.sql            # DDL (6 tables, FKs, indexes)
-│   ├── analysis_queries.sql  # 13 business queries
-│   └── advanced_queries.sql  # window functions, CTEs, Pareto
-├── powerbi/
-│   └── dax_measures.md       # DAX reference + build guide link
-├── reports/
-│   ├── business_report.md    # management report (11 sections)
-│   ├── data_cleaning_report.md
-│   ├── analysis_results.json
-│   ├── rfm_results.json / rfm_segments.csv
-│   ├── sql_analysis_results.md + sql_results/
-│   ├── powerbi_build_guide.md
-│   ├── resume_pack.md        # resume bullets, LinkedIn, STAR interview
-│   └── interview_prep.md     # 50+ Q&A + 2-minute pitch
-├── visuals/                  # charts rendered in this README
-├── index.html                # Vercel dashboard (generated)
-├── vercel.json               # Vercel static-site configuration
-├── requirements.txt
-├── README.md
-└── .gitignore
-```
-
-## How to Run
-
-```bash
-# 1. Install dependencies
-pip install -r requirements.txt
-
-# 2. (Re)generate raw data (fixed seed -> reproducible)
-python python/generate_data.py
-
-# 3. Clean -> data/cleaned + cleaning report
-python python/data_cleaning.py
-
-# 4. EDA + statistics -> reports/analysis_results.json + visuals/
-python python/analysis.py
-
-# 5. RFM segmentation
-python python/rfm_analysis.py
-
-# 6. Build the SQLite database and run all queries
-python python/build_database.py
-python python/run_sql_queries.py
-
-# 7. (Re)build and execute the notebooks
-python python/build_notebooks.py
-python -m nbconvert --to notebook --execute --inplace notebooks/*.ipynb
-```
-
-Then follow `reports/powerbi_build_guide.md` (≈30 min) to assemble the
-Power BI dashboard from `data/cleaned/`.
-
-## Live Demo (Vercel)
-
-This repository is **Vercel-ready**. `index.html` is a self-contained
-interactive report (all charts embedded, no build step), and `vercel.json`
-ships it with `"framework": null` (forces static hosting — prevents Vercel from
-mis-detecting the Python scripts as a server app) plus sensible security headers.
-
-```bash
-# Option A — Vercel CLI (fastest)
-npm i -g vercel
-vercel --prod
-
-# Option B — Git integration (recommended for this repo)
-#   Dashboard → Import → "Retail-Sales-Customer-Analytics" → Deploy.
-#   Vercel detects a static project automatically (no framework configured).
-```
-
-Preview locally with any static server:
-
-```bash
-python -m http.server 8000    # then open http://localhost:8000
-```
-
-To rebuild the site after re-running the analysis:
-
-```bash
-python python/build_website.py   # regenerates index.html from visuals/ + reports/
-```
-
-## Future Improvements
-
-- Live refresh so RFM and the dashboard update monthly.
-- Add marketing cost + channel data for true ROI and CLV modelling.
-- Predictive CLV (survival / machine learning on the RFM features).
-- Demand forecasting to drive inventory purchases for peak months.
-- Experiment design to replace blanket discounts with data-driven pricing.
-
----
-
-*Created as a portfolio project for Data Analyst / Business Analyst roles. All
-metrics are computed from the dataset — see `reports/` for the audit trail.*
+- Control excessive discounts to protect profit margins.
+- Focus on retaining high-value customers.
+- Develop win-back campaigns for inactive customers.
+- Improve profitability
