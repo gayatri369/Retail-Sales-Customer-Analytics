@@ -64,7 +64,7 @@ AOV **$2,074.90** | CAGR **6.9%**.
 | **SciPy / StatsModels** | Welch t-tests, one-way ANOVA, Pearson correlations |
 | **Matplotlib / Seaborn** | Charts in `visuals/` |
 | **SQL (SQLite)** | Normalised schema + 21 business/advanced queries |
-| **Power BI** | 4-page interactive dashboard (DAX, slicers, drill-down) |
+| **Power BI** | 1-page interactive Executive Overview dashboard (DAX, slicers, drill-down) |
 | **Jupyter** | 4 documented notebooks |
 | **Excel** | (optional) raw-data spot check |
 
@@ -207,19 +207,27 @@ Full results: `reports/sql_analysis_results.md`, `reports/sql_results/`.
 ---
 
 ## Power BI Dashboard (Phase 7)
+![Power BI Executive Overview Dashboard](powerbi_dashboard.png)
 
-A step-by-step guide with all DAX measures is in
-`reports/powerbi_build_guide.md` and `powerbi/dax_measures.md` (input data is
-already prepared in `data/cleaned/`).
+The Power BI dashboard currently includes one interactive Executive Overview page.
 
-| Page | Contents |
+A step-by-step guide with DAX measures is available in
+`reports/powerbi_build_guide.md` and `powerbi/dax_measures.md`.
+
+### Dashboard Contents
+
+| Visual | Description |
 |---|---|
-| **1 — Executive Overview** | 6 KPI cards, revenue & profit trends, sales by category/region, top-10 products, 5 sync slicers |
-| **2 — Sales Analytics** | Revenue/profit/quantity trends, category & sub-category performance, product ranking, Region→State→City drill-down |
-| **3 — Customer Analytics** | Customers, new vs returning, RFM segments, revenue by segment, purchase frequency |
-| **4 — Product & Profitability** | Top products by sales/profit, low-margin products, sales-vs-profit and discount-vs-margin scatters |
+| KPI Cards | Revenue, Profit, Orders, Customers, AOV and Profit Margin |
+| Monthly Trends | Monthly Revenue and Profit |
+| Category Analysis | Revenue, Profit and Profit Margin by Category |
+| Regional Analysis | Revenue by Region |
+| Customer Analysis | Revenue and Distribution by Customer Segment |
+| Product Analysis | Top 10 Products by Revenue |
+| Payment Analysis | Revenue by Payment Method |
+| Interactive Filter | Year slicer |
 
----
+Input data is available in `data/cleaned/`.
 
 ## Key Findings
 
